@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edytor Hotspotów – Wystawa 303</title>
+  <style>
+    :root {
+      --bg: #1a1612;
+      --surface: #231e18;
+      --amber: #c8922a;
+      --amber-dim: #8a6218;
+      --sepia: #d4b483;
+      --sepia-dim: #9a7d56;
+      --white: #f0e8d8;
+      --red: #8b1a1a;
+      --border: rgba(200, 146, 42, 0.3);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: var(--bg);
+      color: var(--sepia);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOOLBAR ─── */
+    #toolbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--amber);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    #toolbar h1 {
+      font-size: 1rem;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+      margin-right: 0.5rem;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 1.5rem;
+      background: var(--border);
+    }
+
+    label.file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      background: var(--amber);
+      color: #0e0c0a;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.15s;
+    }
+
+    label.file-label:hover { background: #d9a535; }
+    #file-input { display: none; }
+
+    .toolbar-info {
+      font-size: 0.78rem;
+      color: var(--sepia-dim);
+      flex: 1;
+    }
+
+    button.toolbar-btn {
+      padding: 0.45rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red);
+    }
+    .btn-primary:hover { background: #a32020; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--sepia);
+    }
+    .btn-secondary:hover { background: rgba(200,146,42,0.1); color: var(--amber); }
+
+    /* ── GŁÓWNY OBSZAR ─── */
+    #main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── OBSZAR ZDJĘCIA ─── */
+    #image-area {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 1rem;
+      background: #0a0907;
+    }
+
+    #image-wrapper {
+      position: relative;
+      display: inline-block;
+      cursor: crosshair;
+      line-height: 0;
+    }
+
+    #image-wrapper img {
+      max-width: 100%;
+      max-height: calc(100vh - 120px);
+      display: block;
+      user-select: none;
+    }
+
+    /* Placeholder gdy brak zdjęcia */
+    #placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      color: var(--sepia-dim);
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 300px;
+      min-width: 400px;
+      border: 2px dashed var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+    }
+
+    #placeholder .placeholder-icon { font-size: 3rem; opacity: 0.4; }
+
+    /* Markery hotspotów */
+    .hs-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #c8922a, #5c3d08);
+      border: 2px solid #f0e8d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0e0c0a;
+      font-size: 0.7rem;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      z-index: 10;
+      transition: transform 0.15s;
+      user-select: none;
+    }
+
+    .hs-marker:hover {
+      transform: translate(-50%, -50%) scale(1.2);
+      background: radial-gradient(circle at 35% 35%, #e8a830, #8a6218);
+    }
+
+    .hs-marker.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(200,146,42,0.5), 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    /* ── PANEL BOCZNY ─── */
+    #sidebar {
+      width: 320px;
+      min-width: 280px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #sidebar-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    #markers-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    .marker-item {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.5rem;
+      margin-bottom: 0.35rem;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      transition: border-color 0.15s;
+    }
+
+    .marker-item.selected {
+      border-color: var(--amber);
+    }
+
+    .marker-num {
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      background: var(--amber-dim);
+      color: #0e0c0a;
+      font-size: 0.65rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .marker-input {
+      flex: 1;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--white);
+      font-family: 'Courier New', monospace;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.5rem;
+      outline: none;
+    }
+
+    .marker-input:focus {
+      border-color: var(--amber-dim);
+    }
+
+    .marker-input::placeholder {
+      color: var(--sepia-dim);
+      opacity: 0.6;
+    }
+
+    .marker-coords {
+      font-size: 0.6rem;
+      color: var(--sepia-dim);
+      white-space: nowrap;
+    }
+
+    .btn-remove {
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 50%;
+      background: rgba(139,26,26,0.4);
+      border: 1px solid rgba(139,26,26,0.5);
+      color: #e88;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-remove:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    #no-markers {
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: var(--sepia-dim);
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    /* ── SEKCJA JSON ─── */
+    #json-section {
+      border-top: 1px solid var(--border);
+      padding: 0.75rem;
+    }
+
+    #json-section label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.4rem;
+    }
+
+    #json-output {
+      width: 100%;
+      height: 120px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: #7ec87e;
+      font-family: 'Courier New', monospace;
+      font-size: 0.68rem;
+      padding: 0.5rem;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+    }
+
+    .json-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .json-actions .toolbar-btn {
+      flex: 1;
+      font-size: 0.75rem;
+      padding: 0.4rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(4rem);
+      background: var(--amber);
+      color: #0e0c0a;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      transition: transform 0.3s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── INSTRUKCJA ─── */
+    #instructions {
+      padding: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.68rem;
+      color: var(--sepia-dim);
+      line-height: 1.6;
+    }
+
+    #instructions strong { color: var(--amber); }
+  </style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <h1>EDYTOR HOTSPOTÓW</h1>
+  <div class="toolbar-sep"></div>
+
+  <label class="file-label" for="file-input">
+    📁 Załaduj zdjęcie
+  </label>
+  <input type="file" id="file-input" accept="image/*">
+
+  <span class="toolbar-info" id="toolbar-info">← Załaduj zdjęcie sceny</span>
+
+  <button class="toolbar-btn btn-secondary" id="btn-clear" title="Usuń wszystkie markery">
+    🗑 Wyczyść
+  </button>
+</div>
+
+<!-- GŁÓWNY OBSZAR -->
+<div id="main">
+
+  <!-- ZDJĘCIE + MARKERY -->
+  <div id="image-area">
+    <div id="image-wrapper">
+      <div id="placeholder">
+        <div class="placeholder-icon">🖼️</div>
+        <p>Załaduj zdjęcie sceny, aby<br>rozpocząć umieszczanie hotspotów</p>
+        <p style="font-size:0.7rem;opacity:0.6">Kliknij "Załaduj zdjęcie" w górnym pasku</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL BOCZNY -->
+  <div id="sidebar">
+    <div id="sidebar-header">Hotspoty (<span id="count">0</span>)</div>
+
+    <div id="markers-list">
+      <div id="no-markers">
+        Kliknij na zdjęcie,<br>aby dodać hotspot.<br><br>
+        Każdy hotspot odpowiada<br>jednemu eksponatowi.
+      </div>
+    </div>
+
+    <!-- JSON OUTPUT -->
+    <div id="json-section">
+      <label>Fragment JSON (wklej do tour.json)</label>
+      <textarea id="json-output" readonly spellcheck="false">"hotspots": []</textarea>
+      <div class="json-actions">
+        <button class="toolbar-btn btn-primary" id="btn-copy">📋 Kopiuj JSON</button>
+        <button class="toolbar-btn btn-secondary" id="btn-select-all">Zaznacz</button>
+      </div>
+    </div>
+
+    <!-- INSTRUKCJA -->
+    <div id="instructions">
+      <strong>Jak używać:</strong><br>
+      1. Załaduj zdjęcie sceny<br>
+      2. Kliknij na obiekt → pojawi się marker<br>
+      3. Wpisz <code>exhibitId</code> z tour.json<br>
+      4. Skopiuj JSON i wklej do tour.json<br>
+      5. Kliknij marker ponownie → usuwa go
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast">Skopiowano!</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Stan
+  const markers = [];  // { x, y, exhibitId }
+  let selectedMarkerIdx = -1;
+  let imageEl = null;
+
+  // DOM
+  const fileInput     = document.getElementById('file-input');
+  const imageWrapper  = document.getElementById('image-wrapper');
+  const markersList   = document.getElementById('markers-list');
+  const noMarkers     = document.getElementById('no-markers');
+  const jsonOutput    = document.getElementById('json-output');
+  const btnCopy       = document.getElementById('btn-copy');
+  const btnSelectAll  = document.getElementById('btn-select-all');
+  const btnClear      = document.getElementById('btn-clear');
+  const toolbarInfo   = document.getElementById('toolbar-info');
+  const countEl       = document.getElementById('count');
+  const toast         = document.getElementById('toast');
+  const placeholder   = document.getElementById('placeholder');
+
+  // ── ŁADOWANIE PLIKU ──────────────────────────────────────────────
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      // Usuń stary obraz i placeholder
+      if (imageEl) imageEl.remove();
+      if (placeholder) placeholder.remove();
+
+      imageEl = document.createElement('img');
+      imageEl.src = ev.target.result;
+      imageEl.draggable = false;
+      imageEl.onload = () => {
+        toolbarInfo.textContent =
+          `${file.name} – ${imageEl.naturalWidth}×${imageEl.naturalHeight}px | Kliknij, aby dodać hotspot`;
+      };
+      imageWrapper.appendChild(imageEl);
+
+      // Wyczyść markery przy nowym zdjęciu
+      clearAll();
+    };
+    reader.readAsDataURL(file);
+    e.target.value = ''; // pozwól załadować ten sam plik ponownie
+  });
+
+  // ── KLIKNIĘCIE NA ZDJĘCIE ────────────────────────────────────────
+  imageWrapper.addEventListener('click', (e) => {
+    if (!imageEl) return;
+    if (e.target.classList.contains('hs-marker')) return; // kliknięcie na marker obsługiwane osobno
+
+    const rect = imageEl.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+    const y = ((e.clientY - rect.top)  / rect.height * 100).toFixed(1);
+
+    addMarker(parseFloat(x), parseFloat(y));
+  });
+
+  // ── DODAJ MARKER ─────────────────────────────────────────────────
+  function addMarker(x, y) {
+    const idx = markers.length;
+    markers.push({ x, y, exhibitId: '' });
+    renderAll();
+    // Zaznacz nowy marker
+    selectMarker(markers.length - 1);
+    // Focus na pole input
+    const input = markersList.querySelector(`.marker-item:last-child .marker-input`);
+    if (input) setTimeout(() => input.focus(), 50);
+  }
+
+  // ── USUŃ MARKER ──────────────────────────────────────────────────
+  function removeMarker(idx) {
+    markers.splice(idx, 1);
+    if (selectedMarkerIdx >= markers.length) selectedMarkerIdx = markers.length - 1;
+    renderAll();
+  }
+
+  // ── WYCZYŚĆ WSZYSTKO ─────────────────────────────────────────────
+  function clearAll() {
+    markers.length = 0;
+    selectedMarkerIdx = -1;
+    renderAll();
+  }
+
+  btnClear.addEventListener('click', clearAll);
+
+  // ── ZAZNACZ MARKER ───────────────────────────────────────────────
+  function selectMarker(idx) {
+    selectedMarkerIdx = idx;
+    renderMarkersDom();
+    renderListDom();
+  }
+
+  // ── RENDER WSZYSTKIEGO ───────────────────────────────────────────
+  function renderAll() {
+    renderMarkersDom();
+    renderListDom();
+    renderJson();
+    countEl.textContent = markers.length;
+  }
+
+  // Markery na zdjęciu
+  function renderMarkersDom() {
+    // Usuń stare markery DOM
+    imageWrapper.querySelectorAll('.hs-marker').forEach(el => el.remove());
+    if (!imageEl) return;
+
+    markers.forEach((m, i) => {
+      const div = document.createElement('div');
+      div.className = 'hs-marker' + (i === selectedMarkerIdx ? ' selected' : '');
+      div.style.left = m.x + '%';
+      div.style.top  = m.y + '%';
+      div.textContent = i + 1;
+      div.title = m.exhibitId || `Hotspot ${i + 1}`;
+
+      div.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectedMarkerIdx === i) {
+          // Drugie kliknięcie → usuń
+          removeMarker(i);
+        } else {
+          selectMarker(i);
+        }
+      });
+
+      imageWrapper.appendChild(div);
+    });
+  }
+
+  // Lista w sidebarze
+  function renderListDom() {
+    markersList.innerHTML = '';
+
+    if (!markers.length) {
+      markersList.appendChild(noMarkers);
+      return;
+    }
+
+    markers.forEach((m, i) => {
+      const item = document.createElement('div');
+      item.className = 'marker-item' + (i === selectedMarkerIdx ? ' selected' : '');
+
+      const num = document.createElement('div');
+      num.className = 'marker-num';
+      num.textContent = i + 1;
+
+      const col = document.createElement('div');
+      col.style.flex = '1';
+      col.style.minWidth = '0';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'marker-input';
+      input.placeholder = 'eksponat_01';
+      input.value = m.exhibitId;
+      input.spellcheck = false;
+
+      input.addEventListener('input', () => {
+        markers[i].exhibitId = input.value.trim();
+        renderJson();
+        // Aktualizuj tooltip markera na zdjęciu
+        const domMarker = imageWrapper.querySelectorAll('.hs-marker')[i];
+        if (domMarker) domMarker.title = markers[i].exhibitId || `Hotspot ${i + 1}`;
+      });
+
+      input.addEventListener('focus', () => selectMarker(i));
+
+      const coords = document.createElement('div');
+      coords.className = 'marker-coords';
+      coords.textContent = `x: ${m.x}%  y: ${m.y}%`;
+
+      col.appendChild(input);
+      col.appendChild(coords);
+
+      const btnRm = document.createElement('button');
+      btnRm.className = 'btn-remove';
+      btnRm.textContent = '×';
+      btnRm.title = 'Usuń hotspot';
+      btnRm.addEventListener('click', () => removeMarker(i));
+
+      item.appendChild(num);
+      item.appendChild(col);
+      item.appendChild(btnRm);
+      item.addEventListener('click', () => selectMarker(i));
+
+      markersList.appendChild(item);
+    });
+  }
+
+  // JSON output
+  function renderJson() {
+    const hotspots = markers.map(m => ({
+      exhibitId: m.exhibitId || 'WPISZ_ID',
+      x: m.x,
+      y: m.y
+    }));
+
+    const json = JSON.stringify({ hotspots }, null, 2)
+      // Usuń zewnętrzny obiekt opakowujący, zostaw zawartość
+      .replace(/^\{\n/, '')
+      .replace(/\n\}$/, '');
+
+    jsonOutput.value = json;
+  }
+
+  // ── KOPIUJ JSON ──────────────────────────────────────────────────
+  btnCopy.addEventListener('click', () => {
+    jsonOutput.select();
+    navigator.clipboard.writeText(jsonOutput.value)
+      .then(() => showToast('Skopiowano do schowka!'))
+      .catch(() => {
+        document.execCommand('copy');
+        showToast('Skopiowano!');
+      });
+  });
+
+  btnSelectAll.addEventListener('click', () => {
+    jsonOutput.select();
+  });
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // Inicjalizuj JSON output
+  renderJson();
+})();
+</script>
+</body>
+</html>

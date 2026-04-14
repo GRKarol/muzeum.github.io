@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0c0a">
+  <title>Wystawa 303</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ─── VIEW 1: POWITANIE ─────────────────────────────────────────── -->
+  <div id="view-welcome" class="view active">
+    <div class="welcome-inner">
+      <div class="welcome-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stylizowany orzeł / ornament muzealny -->
+          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="0.5"/>
+          <!-- Skrzydła symboliczne -->
+          <path d="M60 30 L30 55 L40 55 L25 75 L50 65 L45 80 L60 70 L75 80 L70 65 L95 75 L80 55 L90 55 Z"
+                fill="currentColor" opacity="0.85"/>
+          <!-- Korona -->
+          <path d="M48 30 L52 22 L60 28 L68 22 L72 30 Z" fill="currentColor"/>
+          <!-- Linia dekoracyjna -->
+          <line x1="20" y1="92" x2="100" y2="92" stroke="currentColor" stroke-width="1"/>
+          <line x1="25" y1="96" x2="95" y2="96" stroke="currentColor" stroke-width="0.5"/>
+        </svg>
+      </div>
+
+      <div class="welcome-text">
+        <p class="welcome-label">Witamy w</p>
+        <h1 id="welcome-title" class="welcome-title">Wystawa 303</h1>
+        <p id="welcome-subtitle" class="welcome-subtitle">Wirtualny Spacer</p>
+      </div>
+
+      <div class="welcome-divider" aria-hidden="true">
+        <span></span><span class="divider-diamond">◆</span><span></span>
+      </div>
+
+      <button id="btn-start" class="btn-start">
+        Rozpocznij zwiedzanie
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+
+      <p class="welcome-hint">Dotknij eksponatu na zdjęciu, aby przeczytać opis</p>
+    </div>
+  </div>
+
+  <!-- ─── VIEW 2: SCENA (trasa) ──────────────────────────────────────── -->
+  <div id="view-scene" class="view">
+
+    <div class="scene-header">
+      <button id="btn-back-to-welcome" class="btn-icon" aria-label="Powrót do strony głównej">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </button>
+      <span id="scene-progress" class="scene-progress">1 / 1</span>
+      <div style="width:2.4rem"></div><!-- spacer dla wyrównania -->
+    </div>
+
+    <div class="scene-container" id="scene-container">
+      <img id="scene-image" class="scene-image" src="" alt="" draggable="false">
+      <!-- Hotspoty wstrzykiwane dynamicznie przez JS -->
+    </div>
+
+    <div class="scene-nav">
+      <button id="btn-prev" class="nav-arrow nav-arrow--prev" aria-label="Poprzednia scena" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <div class="scene-nav-hint" aria-hidden="true">
+        <span class="nav-hint-dot active"></span>
+        <!-- Kropki generowane dynamicznie -->
+      </div>
+
+      <button id="btn-next" class="nav-arrow nav-arrow--next" aria-label="Następna scena">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ─── VIEW 3: EKSPONAT ───────────────────────────────────────────── -->
+  <div id="view-exhibit" class="view exhibit-panel">
+    <div class="exhibit-handle" aria-hidden="true"></div>
+
+    <div class="exhibit-inner">
+      <button id="btn-close-exhibit" class="btn-close-exhibit" aria-label="Zamknij i wróć do trasy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+        Powrót
+      </button>
+
+      <div class="exhibit-content">
+        <div class="exhibit-number" id="exhibit-number"></div>
+        <h2 id="exhibit-title" class="exhibit-title"></h2>
+        <div class="exhibit-divider" aria-hidden="true">
+          <span></span><span class="divider-diamond small">◆</span><span></span>
+        </div>
+        <div id="exhibit-description" class="exhibit-description"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── OVERLAY (przejście między scenami) ──────────────────────────── -->
+  <div id="transition-overlay" class="transition-overlay" aria-hidden="true"></div>
+
+  <script src="js/tour.js"></script>
+</body>
+</html>

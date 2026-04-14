@@ -1,0 +1,66 @@
+{
+  "title": "Wystawa 303",
+  "subtitle": "Wirtualny Spacer",
+
+  "scenes": [
+    {
+      "id": "scene01",
+      "image": "images/scenes/scene01.jpg",
+      "alt": "Wejście do wystawy – korytarz z tablicami historycznymi",
+      "hotspots": [
+        { "exhibitId": "eksponat_01", "x": 28.5, "y": 52.0 },
+        { "exhibitId": "eksponat_02", "x": 68.0, "y": 48.5 }
+      ]
+    },
+    {
+      "id": "scene02",
+      "image": "images/scenes/scene02.jpg",
+      "alt": "Sala ze sprzętem lotniczym i mapami",
+      "hotspots": [
+        { "exhibitId": "eksponat_03", "x": 35.0, "y": 60.0 },
+        { "exhibitId": "eksponat_04", "x": 72.0, "y": 55.0 },
+        { "exhibitId": "eksponat_05", "x": 18.0, "y": 65.0 }
+      ]
+    },
+    {
+      "id": "scene03",
+      "image": "images/scenes/scene03.jpg",
+      "alt": "Galeria portretów pilotów Dywizjonu 303",
+      "hotspots": [
+        { "exhibitId": "eksponat_06", "x": 25.0, "y": 50.0 },
+        { "exhibitId": "eksponat_07", "x": 55.0, "y": 45.0 }
+      ]
+    }
+  ],
+
+  "exhibits": {
+    "eksponat_01": {
+      "title": "Powstanie Dywizjonu 303",
+      "description": "Dywizjon 303 im. Tadeusza Kościuszki – Ziemi Warszawskiej – został oficjalnie sformowany 2 sierpnia 1940 roku w Northolt, pod Londynem. Był pierwszym polskim dywizjonem myśliwskim utworzonym w Wielkiej Brytanii.\n\nNazwę nadano na cześć Tadeusza Kościuszki – bohatera walk o niepodległość Polski i Stanów Zjednoczonych. Numer 303 nawiązywał do polskiego asa myśliwskiego z I Wojny Światowej.\n\nPiloci, którzy trafili do dywizjonu, przeszli już przez kampanię wrześniową 1939 roku i walki we Francji. Mieli więcej doświadczenia bojowego niż większość pilotów RAF."
+    },
+    "eksponat_02": {
+      "title": "Bitwa o Anglię 1940",
+      "description": "Latem i jesienią 1940 roku Niemcy przeprowadzili zmasowane ataki lotnicze na Wielką Brytanię, chcąc złamać opór i przygotować grunt pod inwazję. Operacja nosiła kryptonim Adlerangriff – Atak Orła.\n\nDywizjon 303 wszedł do walki 30 sierpnia 1940 roku – oficjalnie jako jednostka szkolna, gdy jeden z pilotów samowolnie zaatakował Niemców. Od tej chwili dywizjon walczył bez przerwy przez kolejne tygodnie.\n\nW krótkim czasie 303 stał się najbardziej efektywnym dywizjonem myśliwskim całej bitwy – zestrzelił 126 samolotów w ciągu zaledwie 40 dni."
+    },
+    "eksponat_03": {
+      "title": "Supermarine Spitfire Mk.I",
+      "description": "Supermarine Spitfire – ikona myśliwstwa II Wojny Światowej. Smukły, eliptyczny kształt skrzydeł, silnik Rolls-Royce Merlin i prędkość przekraczająca 580 km/h czyniły go marzeniem każdego pilota.\n\nPolscy piloci cenili Spitfire'a za jego zwrotność i osiągi na dużych wysokościach. Choć początkowo latali na Hurricane'ach, po Bitwie o Anglię dywizjon stopniowo przestawiał się na Spitfire'y.\n\nEgzemplarz prezentowany na wystawie pochodzi z 1941 roku. Na kadłubie widoczne są ślady napraw po walce bojowej."
+    },
+    "eksponat_04": {
+      "title": "Hawker Hurricane Mk.I",
+      "description": "Hurricane był samolotem, na którym Dywizjon 303 walczył podczas Bitwy o Anglię. Choć mniej spektakularny niż Spitfire, to właśnie Hurricane'y zestrzelił większość niemieckich samolotów w tej kampanii.\n\nSolid i wytrzymały, łatwy w obsłudze i naprawie – Hurricane był koniem roboczym RAF. Polscy piloci szybko opanowali jego obsługę i odkryli wszystkie zalety tej konstrukcji.\n\nDywizjon 303 latał na Hurricane'ach serii Mk.I z silnikiem Rolls-Royce Merlin III, uzbrojonych w osiem karabinów maszynowych .303."
+    },
+    "eksponat_05": {
+      "title": "Radiostacja VHF TR.9D",
+      "description": "Komunikacja podczas Bitwy o Anglię miała kluczowe znaczenie. Radiostacja TR.9D była standardowym wyposażeniem myśliwców RAF w 1940 roku. Pracowała w zakresie VHF i umożliwiała łączność między pilotami a naziemnym centrum dowodzenia.\n\nDla polskich pilotów komunikacja w języku angielskim stanowiła dodatkowe wyzwanie. Mimo to szybko wypracowali wspólny kod sygnałów i skrótów.\n\nLegenda głosi, że w powietrzu polscy piloci często przeklinali po polsku, ku zdumieniu brytyjskich kontrolerów naziemnych."
+    },
+    "eksponat_06": {
+      "title": "Por. Jan Zumbach – As Dywizjonu",
+      "description": "Jan Zumbach (1915–1986) był jednym z najbardziej barwnych pilotów Dywizjonu 303. Urodzony w Polsce syn Szwajcara, stał się jednym z najskuteczniejszych asów polskiego lotnictwa.\n\nPodczas Bitwy o Anglię zestrzelił co najmniej 8 samolotów wroga. Po wojnie wiódł awanturnicze życie – był przemytnikiem, najemnikiem w Afryce, a nawet tworzył własne mini-lotnictwo dla afrykańskich rebeliantów.\n\nNapisał wspomnienia 'Ostatni as', które stały się bestsellerem i zostały przetłumaczone na wiele języków."
+    },
+    "eksponat_07": {
+      "title": "Mjr Zdzisław Krasnodębski – Dowódca",
+      "description": "Mjr Zdzisław Krasnodębski (1904–1980) był pierwszym polskim dowódcą Dywizjonu 303. Doświadczony pilot, weteran kampanii wrześniowej i walk we Francji.\n\nDowodziło nim w najważniejszym okresie Bitwy o Anglię. Cieszył się ogromnym szacunkiem wśród pilotów za spokój, kompetencję i troskę o swoich ludzi.\n\nRanny w walce w 1940 roku, po wyleczeniu wrócił do służby i latał do końca wojny. Po wojnie pozostał na emigracji w Wielkiej Brytanii."
+    }
+  }
+}
