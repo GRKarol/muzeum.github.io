@@ -3,681 +3,887 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edytor Hotspotów – Wystawa 303</title>
+  <title>Edytor Wystawy 303</title>
   <style>
     :root {
-      --bg: #1a1612;
-      --surface: #231e18;
-      --amber: #c8922a;
-      --amber-dim: #8a6218;
-      --sepia: #d4b483;
-      --sepia-dim: #9a7d56;
-      --white: #f0e8d8;
-      --red: #8b1a1a;
-      --border: rgba(200, 146, 42, 0.3);
+      --bg:        #0e0c0a;
+      --surface:   #1a1612;
+      --surface2:  #231e18;
+      --surface3:  #2d2720;
+      --amber:     #c8922a;
+      --amber-d:   #8a6218;
+      --sepia:     #d4b483;
+      --sepia-d:   #7a6040;
+      --white:     #f0e8d8;
+      --red:       #8b1a1a;
+      --green:     #2a6b2a;
+      --border:    rgba(200,146,42,0.22);
+      --border2:   rgba(200,146,42,0.45);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;overflow:hidden}
+    body{
+      font-family:'Courier New',monospace;
+      background:var(--bg);
+      color:var(--sepia);
+      display:flex;
+      flex-direction:column;
+      font-size:13px;
+    }
+    input,textarea,select{
+      font-family:inherit;
+      font-size:12px;
+      background:rgba(0,0,0,0.45);
+      border:1px solid var(--border);
+      color:var(--white);
+      border-radius:2px;
+      outline:none;
+      padding:5px 8px;
+    }
+    input:focus,textarea:focus{border-color:var(--amber-d);}
+    input::placeholder,textarea::placeholder{color:var(--sepia-d);}
+    button{font-family:inherit;cursor:pointer;}
+    h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-weight:normal;}
+
+    /* ═══ HEADER ═══════════════════════════════════════════════════════ */
+    #hdr{
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+      padding:8px 12px;
+      background:var(--surface);
+      border-bottom:2px solid var(--amber);
+      flex-shrink:0;
+    }
+    #hdr .logo{font-size:13px;letter-spacing:.12em;color:var(--amber);white-space:nowrap;font-weight:bold;}
+    #hdr .sep{width:1px;height:22px;background:var(--border);flex-shrink:0;}
+    #hdr label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sepia-d);}
+    #hdr input{width:180px;}
+    .hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+    .btn{
+      padding:6px 14px;border-radius:2px;font-size:11px;letter-spacing:.06em;
+      border:1px solid var(--border);background:var(--surface2);color:var(--sepia);
+      transition:all .15s;
+    }
+    .btn:hover{background:var(--surface3);color:var(--white);}
+    .btn-primary{background:var(--red);color:var(--white);border-color:var(--red);font-size:12px;padding:7px 18px;}
+    .btn-primary:hover{background:#a52020;}
+    .btn-amber{background:var(--amber);color:#0e0c0a;border-color:var(--amber);font-weight:bold;}
+    .btn-amber:hover{background:#d9a535;}
+    .btn-sm{padding:3px 8px;font-size:10px;}
+    .btn-icon{padding:3px 6px;font-size:12px;background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--sepia-d);}
+    .btn-icon:hover{color:var(--white);border-color:var(--border2);}
+    .btn-danger{background:rgba(139,26,26,.4);border-color:rgba(139,26,26,.5);color:#e88;}
+    .btn-danger:hover{background:var(--red);color:#fff;border-color:var(--red);}
+
+    /* ═══ LAYOUT ════════════════════════════════════════════════════════ */
+    #app{
+      flex:1;overflow:hidden;
+      display:grid;
+      grid-template-columns:220px 1fr 290px;
+      grid-template-rows:1fr;
+    }
+    .panel{
+      display:flex;flex-direction:column;overflow:hidden;
+      border-right:1px solid var(--border);
+    }
+    .panel-hdr{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:8px 10px;
+      border-bottom:1px solid var(--border);
+      background:var(--surface);
+      flex-shrink:0;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ═══ PANEL SCEN (lewy) ═════════════════════════════════════════════ */
+    #scenes-panel{}
+    #scenes-list{flex:1;overflow-y:auto;padding:6px;}
+    .scene-card{
+      display:flex;align-items:center;gap:8px;
+      padding:7px 8px;
+      margin-bottom:4px;
+      background:var(--surface2);
+      border:1px solid var(--border);
+      border-radius:2px;
+      cursor:pointer;
+      transition:all .12s;
+      position:relative;
+    }
+    .scene-card:hover{border-color:var(--amber-d);}
+    .scene-card.active{
+      border-color:var(--amber);
+      background:var(--surface3);
+    }
+    .scene-thumb{
+      width:40px;height:30px;
+      object-fit:cover;
+      border-radius:1px;
+      flex-shrink:0;
+      background:var(--bg);
+      border:1px solid var(--border);
+    }
+    .scene-thumb-ph{
+      width:40px;height:30px;
+      background:var(--surface3);
+      border:1px dashed var(--border);
+      border-radius:1px;
+      flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;color:var(--sepia-d);
+    }
+    .scene-info{flex:1;min-width:0;}
+    .scene-name{
+      font-size:11px;color:var(--white);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .scene-meta{font-size:10px;color:var(--sepia-d);}
+    .scene-btns{display:flex;gap:3px;flex-shrink:0;}
 
-    body {
-      font-family: 'Courier New', monospace;
-      background: var(--bg);
-      color: var(--sepia);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    #no-scenes{
+      padding:24px 12px;text-align:center;
+      color:var(--sepia-d);font-size:11px;line-height:1.7;
     }
 
-    /* ── TOOLBAR ─── */
-    #toolbar {
-      background: var(--surface);
-      border-bottom: 2px solid var(--amber);
-      padding: 0.75rem 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
+    /* ═══ PANEL ŚRODKOWY (obraz + hotspoty) ════════════════════════════ */
+    #image-panel{background:#0a0907;border-right:1px solid var(--border);}
+    #image-toolbar{
+      display:flex;align-items:center;gap:8px;
+      padding:7px 10px;
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+      flex-shrink:0;
+    }
+    .img-filename-wrap{display:flex;align-items:center;gap:6px;flex:1;}
+    .img-filename-wrap label{font-size:10px;color:var(--sepia-d);white-space:nowrap;}
+    .img-filename-wrap input{flex:1;}
+    #image-area{
+      flex:1;overflow:auto;
+      display:flex;align-items:center;justify-content:center;
+      padding:16px;
+      position:relative;
+    }
+    #img-wrapper{
+      position:relative;
+      display:inline-block;
+      line-height:0;
+      cursor:crosshair;
+    }
+    #img-wrapper img{
+      max-width:100%;
+      max-height:calc(100vh - 180px);
+      display:block;
+      user-select:none;
+      pointer-events:none;
+    }
+    #no-image{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:12px;color:var(--sepia-d);text-align:center;
+      min-width:320px;min-height:220px;
+      border:2px dashed var(--border);border-radius:4px;padding:24px;
+    }
+    #no-image .icon{font-size:2.5rem;opacity:.35;}
+    #no-image p{font-size:12px;line-height:1.6;}
+
+    /* Hotspot marker na obrazku */
+    .hs-dot{
+      position:absolute;
+      transform:translate(-50%,-50%);
+      width:32px;height:32px;
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, #c8922a, #5c3d08);
+      border:2.5px solid #f0e8d8;
+      box-shadow:0 2px 10px rgba(0,0,0,.7);
+      display:flex;align-items:center;justify-content:center;
+      color:#0e0c0a;font-size:11px;font-weight:bold;
+      cursor:pointer;
+      z-index:5;
+      transition:transform .12s, box-shadow .12s;
+      user-select:none;
+    }
+    .hs-dot:hover{transform:translate(-50%,-50%) scale(1.18);}
+    .hs-dot.selected{
+      border-color:#fff;
+      box-shadow:0 0 0 3px rgba(200,146,42,.55), 0 2px 10px rgba(0,0,0,.7);
+      transform:translate(-50%,-50%) scale(1.12);
+    }
+    #image-hint{
+      position:absolute;bottom:8px;left:0;right:0;
+      text-align:center;font-size:10px;color:var(--sepia-d);
+      pointer-events:none;
     }
 
-    #toolbar h1 {
-      font-size: 1rem;
-      color: var(--amber);
-      letter-spacing: 0.1em;
-      margin-right: 0.5rem;
+    /* ═══ PANEL EKSPONATÓW (prawy) ══════════════════════════════════════ */
+    #exhibit-panel{overflow:hidden;}
+    #exhibit-panel .panel-hdr{}
+    #exhibit-scroll{flex:1;overflow-y:auto;padding:10px;}
+
+    /* Lista eksponatów */
+    .exhibit-item{
+      padding:8px 10px;margin-bottom:5px;
+      background:var(--surface2);border:1px solid var(--border);border-radius:2px;
+      cursor:pointer;transition:border-color .12s;
+      display:flex;align-items:center;gap:8px;
+    }
+    .exhibit-item:hover{border-color:var(--amber-d);}
+    .exhibit-item.selected{border-color:var(--amber);background:var(--surface3);}
+    .exhibit-dot{
+      width:22px;height:22px;border-radius:50%;
+      background:var(--amber-d);color:#0e0c0a;
+      font-size:10px;font-weight:bold;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .exhibit-item-name{flex:1;font-size:11px;color:var(--white);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .exhibit-item-pos{font-size:10px;color:var(--sepia-d);white-space:nowrap;}
+
+    #no-hotspots{
+      padding:20px 10px;text-align:center;
+      color:var(--sepia-d);font-size:11px;line-height:1.7;
     }
 
-    .toolbar-sep {
-      width: 1px;
-      height: 1.5rem;
-      background: var(--border);
+    /* Formularz edycji hotspotu */
+    #exhibit-form{
+      border-top:1px solid var(--border);
+      padding:12px 10px;
+    }
+    #exhibit-form h2{margin-bottom:10px;}
+    .form-group{margin-bottom:10px;}
+    .form-group label{display:block;font-size:10px;color:var(--sepia-d);margin-bottom:4px;letter-spacing:.08em;}
+    .form-group input{width:100%;}
+    .form-group textarea{width:100%;resize:vertical;min-height:80px;line-height:1.55;}
+    .form-row{display:flex;gap:6px;align-items:center;}
+    .form-row .btn{flex:1;text-align:center;}
+
+    /* ═══ MODAL EKSPORTU ════════════════════════════════════════════════ */
+    #export-modal{
+      display:none;position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.75);
+      align-items:center;justify-content:center;
+    }
+    #export-modal.open{display:flex;}
+    .modal-box{
+      background:var(--surface);border:2px solid var(--amber);border-radius:3px;
+      width:min(680px, 96vw);max-height:90vh;overflow:hidden;
+      display:flex;flex-direction:column;
+    }
+    .modal-hdr{
+      padding:12px 16px;border-bottom:1px solid var(--border);
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .modal-hdr h2{font-size:13px;}
+    .modal-body{padding:16px;overflow-y:auto;flex:1;}
+    .modal-body h3{font-size:11px;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;}
+    .modal-body p{font-size:11px;color:var(--sepia-d);line-height:1.65;margin-bottom:10px;}
+    .modal-body ul{font-size:11px;color:var(--sepia);line-height:1.7;padding-left:16px;margin-bottom:12px;}
+    .modal-body code{font-family:'Courier New',monospace;font-size:11px;color:#7ec87e;background:rgba(0,0,0,.4);padding:1px 5px;border-radius:2px;}
+    #json-ta{
+      width:100%;height:160px;resize:none;
+      background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:2px;
+      color:#7ec87e;font-family:'Courier New',monospace;font-size:11px;
+      padding:8px;line-height:1.5;outline:none;
+    }
+    .modal-footer{
+      padding:10px 16px;border-top:1px solid var(--border);
+      display:flex;gap:8px;justify-content:flex-end;
     }
 
-    label.file-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.45rem 0.9rem;
-      background: var(--amber);
-      color: #0e0c0a;
-      font-size: 0.8rem;
-      font-family: inherit;
-      font-weight: bold;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      border-radius: 2px;
-      transition: background 0.15s;
+    /* ═══ TOAST ═════════════════════════════════════════════════════════ */
+    #toast{
+      position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);
+      background:var(--amber);color:#0e0c0a;
+      padding:7px 18px;border-radius:2px;font-size:12px;font-weight:bold;
+      transition:transform .25s;z-index:500;pointer-events:none;
     }
+    #toast.show{transform:translateX(-50%) translateY(0);}
 
-    label.file-label:hover { background: #d9a535; }
-    #file-input { display: none; }
-
-    .toolbar-info {
-      font-size: 0.78rem;
-      color: var(--sepia-dim);
-      flex: 1;
-    }
-
-    button.toolbar-btn {
-      padding: 0.45rem 0.9rem;
-      font-family: inherit;
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
-      border-radius: 2px;
-      cursor: pointer;
-      transition: all 0.15s;
-      border: 1px solid var(--border);
-    }
-
-    .btn-primary {
-      background: var(--red);
-      color: var(--white);
-      border-color: var(--red);
-    }
-    .btn-primary:hover { background: #a32020; }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--sepia);
-    }
-    .btn-secondary:hover { background: rgba(200,146,42,0.1); color: var(--amber); }
-
-    /* ── GŁÓWNY OBSZAR ─── */
-    #main {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    /* ── OBSZAR ZDJĘCIA ─── */
-    #image-area {
-      flex: 1;
-      overflow: auto;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 1rem;
-      background: #0a0907;
-    }
-
-    #image-wrapper {
-      position: relative;
-      display: inline-block;
-      cursor: crosshair;
-      line-height: 0;
-    }
-
-    #image-wrapper img {
-      max-width: 100%;
-      max-height: calc(100vh - 120px);
-      display: block;
-      user-select: none;
-    }
-
-    /* Placeholder gdy brak zdjęcia */
-    #placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      color: var(--sepia-dim);
-      font-size: 0.85rem;
-      text-align: center;
-      min-height: 300px;
-      min-width: 400px;
-      border: 2px dashed var(--border);
-      border-radius: 4px;
-      padding: 2rem;
-    }
-
-    #placeholder .placeholder-icon { font-size: 3rem; opacity: 0.4; }
-
-    /* Markery hotspotów */
-    .hs-marker {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #c8922a, #5c3d08);
-      border: 2px solid #f0e8d8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #0e0c0a;
-      font-size: 0.7rem;
-      font-weight: bold;
-      font-family: 'Courier New', monospace;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-      z-index: 10;
-      transition: transform 0.15s;
-      user-select: none;
-    }
-
-    .hs-marker:hover {
-      transform: translate(-50%, -50%) scale(1.2);
-      background: radial-gradient(circle at 35% 35%, #e8a830, #8a6218);
-    }
-
-    .hs-marker.selected {
-      border-color: #fff;
-      box-shadow: 0 0 0 3px rgba(200,146,42,0.5), 0 2px 8px rgba(0,0,0,0.6);
-    }
-
-    /* ── PANEL BOCZNY ─── */
-    #sidebar {
-      width: 320px;
-      min-width: 280px;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #sidebar-header {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.75rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--amber);
-    }
-
-    #markers-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0.5rem;
-    }
-
-    .marker-item {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-      padding: 0.5rem;
-      margin-bottom: 0.35rem;
-      background: rgba(0,0,0,0.3);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      transition: border-color 0.15s;
-    }
-
-    .marker-item.selected {
-      border-color: var(--amber);
-    }
-
-    .marker-num {
-      width: 1.6rem;
-      height: 1.6rem;
-      border-radius: 50%;
-      background: var(--amber-dim);
-      color: #0e0c0a;
-      font-size: 0.65rem;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .marker-input {
-      flex: 1;
-      background: rgba(0,0,0,0.4);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      color: var(--white);
-      font-family: 'Courier New', monospace;
-      font-size: 0.75rem;
-      padding: 0.3rem 0.5rem;
-      outline: none;
-    }
-
-    .marker-input:focus {
-      border-color: var(--amber-dim);
-    }
-
-    .marker-input::placeholder {
-      color: var(--sepia-dim);
-      opacity: 0.6;
-    }
-
-    .marker-coords {
-      font-size: 0.6rem;
-      color: var(--sepia-dim);
-      white-space: nowrap;
-    }
-
-    .btn-remove {
-      width: 1.4rem;
-      height: 1.4rem;
-      border-radius: 50%;
-      background: rgba(139,26,26,0.4);
-      border: 1px solid rgba(139,26,26,0.5);
-      color: #e88;
-      font-size: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s;
-      font-family: inherit;
-    }
-
-    .btn-remove:hover {
-      background: var(--red);
-      border-color: var(--red);
-      color: #fff;
-    }
-
-    #no-markers {
-      padding: 1.5rem 1rem;
-      text-align: center;
-      color: var(--sepia-dim);
-      font-size: 0.78rem;
-      line-height: 1.6;
-    }
-
-    /* ── SEKCJA JSON ─── */
-    #json-section {
-      border-top: 1px solid var(--border);
-      padding: 0.75rem;
-    }
-
-    #json-section label {
-      display: block;
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 0.4rem;
-    }
-
-    #json-output {
-      width: 100%;
-      height: 120px;
-      background: rgba(0,0,0,0.5);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      color: #7ec87e;
-      font-family: 'Courier New', monospace;
-      font-size: 0.68rem;
-      padding: 0.5rem;
-      resize: none;
-      outline: none;
-      line-height: 1.5;
-    }
-
-    .json-actions {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-
-    .json-actions .toolbar-btn {
-      flex: 1;
-      font-size: 0.75rem;
-      padding: 0.4rem;
-    }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 1.5rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(4rem);
-      background: var(--amber);
-      color: #0e0c0a;
-      padding: 0.6rem 1.2rem;
-      border-radius: 2px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      font-family: 'Courier New', monospace;
-      transition: transform 0.3s ease;
-      z-index: 999;
-      pointer-events: none;
-    }
-
-    #toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ── INSTRUKCJA ─── */
-    #instructions {
-      padding: 0.75rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.68rem;
-      color: var(--sepia-dim);
-      line-height: 1.6;
-    }
-
-    #instructions strong { color: var(--amber); }
+    /* Scrollbar */
+    ::-webkit-scrollbar{width:5px;height:5px;}
+    ::-webkit-scrollbar-track{background:var(--bg);}
+    ::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}
+    ::-webkit-scrollbar-thumb:hover{background:var(--amber-d);}
   </style>
 </head>
 <body>
 
-<!-- TOOLBAR -->
-<div id="toolbar">
-  <h1>EDYTOR HOTSPOTÓW</h1>
-  <div class="toolbar-sep"></div>
-
-  <label class="file-label" for="file-input">
-    📁 Załaduj zdjęcie
-  </label>
-  <input type="file" id="file-input" accept="image/*">
-
-  <span class="toolbar-info" id="toolbar-info">← Załaduj zdjęcie sceny</span>
-
-  <button class="toolbar-btn btn-secondary" id="btn-clear" title="Usuń wszystkie markery">
-    🗑 Wyczyść
-  </button>
+<!-- ═══ HEADER ══════════════════════════════════════════════════════════ -->
+<div id="hdr">
+  <span class="logo">■ EDYTOR WYSTAWY</span>
+  <div class="sep"></div>
+  <label>Tytuł wystawy: <input id="inp-title" value="Wystawa 303" maxlength="80"></label>
+  <label>Podtytuł: <input id="inp-subtitle" value="Wirtualny Spacer" maxlength="80"></label>
+  <div class="hdr-right">
+    <button class="btn" id="btn-load-state" title="Wczytaj zapisany postęp">📂 Wczytaj</button>
+    <button class="btn" id="btn-save-state" title="Zapisz postęp w przeglądarce">💾 Zapisz</button>
+    <button class="btn btn-primary" id="btn-export">📤 Eksportuj tour.json</button>
+  </div>
 </div>
 
-<!-- GŁÓWNY OBSZAR -->
-<div id="main">
+<!-- ═══ GŁÓWNY UKŁAD ════════════════════════════════════════════════════ -->
+<div id="app">
 
-  <!-- ZDJĘCIE + MARKERY -->
-  <div id="image-area">
-    <div id="image-wrapper">
-      <div id="placeholder">
-        <div class="placeholder-icon">🖼️</div>
-        <p>Załaduj zdjęcie sceny, aby<br>rozpocząć umieszczanie hotspotów</p>
-        <p style="font-size:0.7rem;opacity:0.6">Kliknij "Załaduj zdjęcie" w górnym pasku</p>
+  <!-- LEWY PANEL: lista scen -->
+  <div class="panel" id="scenes-panel">
+    <div class="panel-hdr">
+      <h2>Sceny / Trasa</h2>
+      <button class="btn btn-amber btn-sm" id="btn-add-scene">+ Dodaj scenę</button>
+    </div>
+    <div id="scenes-list"></div>
+  </div>
+
+  <!-- ŚRODKOWY PANEL: zdjęcie + hotspoty -->
+  <div class="panel" id="image-panel">
+    <div id="image-toolbar">
+      <div class="img-filename-wrap">
+        <label>Plik zdjęcia:</label>
+        <input id="inp-img-name" placeholder="np. korytarz01.jpg" disabled>
+      </div>
+      <label class="btn btn-sm" style="cursor:pointer;" id="lbl-upload">
+        📁 Zmień zdjęcie
+        <input type="file" id="inp-file" accept="image/*" style="display:none">
+      </label>
+    </div>
+    <div id="image-area">
+      <div id="no-image">
+        <div class="icon">🖼️</div>
+        <p><strong style="color:var(--sepia)">Dodaj scenę</strong><br>i wgraj zdjęcie korytarza/sali<br>żeby zacząć umieszczać eksponaty</p>
+      </div>
+      <div id="img-wrapper" style="display:none;">
+        <img id="scene-img" src="" alt="">
+        <div id="image-hint">Kliknij na zdjęciu → dodasz eksponat w tym miejscu</div>
       </div>
     </div>
   </div>
 
-  <!-- PANEL BOCZNY -->
-  <div id="sidebar">
-    <div id="sidebar-header">Hotspoty (<span id="count">0</span>)</div>
-
-    <div id="markers-list">
-      <div id="no-markers">
-        Kliknij na zdjęcie,<br>aby dodać hotspot.<br><br>
-        Każdy hotspot odpowiada<br>jednemu eksponatowi.
-      </div>
+  <!-- PRAWY PANEL: lista eksponatów + edycja -->
+  <div class="panel" id="exhibit-panel">
+    <div class="panel-hdr">
+      <h2>Eksponaty na scenie</h2>
+      <span id="hs-count" style="font-size:10px;color:var(--sepia-d);"></span>
     </div>
-
-    <!-- JSON OUTPUT -->
-    <div id="json-section">
-      <label>Fragment JSON (wklej do tour.json)</label>
-      <textarea id="json-output" readonly spellcheck="false">"hotspots": []</textarea>
-      <div class="json-actions">
-        <button class="toolbar-btn btn-primary" id="btn-copy">📋 Kopiuj JSON</button>
-        <button class="toolbar-btn btn-secondary" id="btn-select-all">Zaznacz</button>
+    <div id="exhibit-scroll">
+      <div id="no-hotspots">
+        Wczytaj zdjęcie sceny,<br>a następnie kliknij<br>na obiekt żeby dodać eksponat.
       </div>
-    </div>
+      <div id="hotspot-list"></div>
 
-    <!-- INSTRUKCJA -->
-    <div id="instructions">
-      <strong>Jak używać:</strong><br>
-      1. Załaduj zdjęcie sceny<br>
-      2. Kliknij na obiekt → pojawi się marker<br>
-      3. Wpisz <code>exhibitId</code> z tour.json<br>
-      4. Skopiuj JSON i wklej do tour.json<br>
-      5. Kliknij marker ponownie → usuwa go
+      <div id="exhibit-form" style="display:none;">
+        <h2>Opis eksponatu <span id="form-num"></span></h2>
+        <div class="form-group">
+          <label>TYTUŁ EKSPONATU</label>
+          <input id="inp-hs-title" placeholder="np. Karabin Mauser 98k" maxlength="120">
+        </div>
+        <div class="form-group">
+          <label>OPIS (widoczny po kliknięciu)</label>
+          <textarea id="inp-hs-desc" placeholder="Napisz opis eksponatu...&#10;&#10;Możesz zostawić pustą linię żeby zacząć nowy akapit."></textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn btn-danger btn-sm" id="btn-del-hs">🗑 Usuń eksponat</button>
+        </div>
+      </div>
     </div>
   </div>
+</div>
 
+<!-- ═══ MODAL EKSPORTU ══════════════════════════════════════════════════ -->
+<div id="export-modal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h2>📤 Eksport wystawy</h2>
+      <button class="btn btn-sm" id="btn-close-modal">✕ Zamknij</button>
+    </div>
+    <div class="modal-body">
+      <h3>Krok 1 – Pobierz plik tour.json</h3>
+      <p>Kliknij "Pobierz tour.json" poniżej. Ten plik zawiera całą konfigurację wystawy.</p>
+      <textarea id="json-ta" readonly spellcheck="false"></textarea>
+
+      <h3 style="margin-top:14px;">Krok 2 – Wgraj pliki do repozytorium GitHub</h3>
+      <p>W repozytorium <code>muzeum.github.io</code> umieść następujące pliki:</p>
+      <ul id="file-checklist"></ul>
+      <p>Folder na zdjęcia: <code>images/scenes/</code> – tutaj wgrywasz wszystkie zdjęcia korytarzy.</p>
+
+      <h3 style="margin-top:14px;">Krok 3 – Gotowe!</h3>
+      <p>Po wgraniu plików strona zadziała automatycznie. Możesz edytować wystawę w dowolnym momencie wracając do tego edytora.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="btn-copy-json">📋 Kopiuj JSON</button>
+      <button class="btn btn-amber" id="btn-download-json">⬇ Pobierz tour.json</button>
+    </div>
+  </div>
 </div>
 
 <!-- TOAST -->
-<div id="toast">Skopiowano!</div>
+<div id="toast"></div>
 
+<!-- ═══════════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════════════════════════════════ -->
 <script>
-(function () {
-  'use strict';
+'use strict';
 
-  // Stan
-  const markers = [];  // { x, y, exhibitId }
-  let selectedMarkerIdx = -1;
-  let imageEl = null;
+/* ─── STAN ──────────────────────────────────────────────────────────── */
+const S = {
+  title: 'Wystawa 303',
+  subtitle: 'Wirtualny Spacer',
+  scenes: [],          // [{id, name, filename, imageData, hotspots:[{x,y,title,desc}]}]
+  activeScene: -1,
+  activeHotspot: -1
+};
 
-  // DOM
-  const fileInput     = document.getElementById('file-input');
-  const imageWrapper  = document.getElementById('image-wrapper');
-  const markersList   = document.getElementById('markers-list');
-  const noMarkers     = document.getElementById('no-markers');
-  const jsonOutput    = document.getElementById('json-output');
-  const btnCopy       = document.getElementById('btn-copy');
-  const btnSelectAll  = document.getElementById('btn-select-all');
-  const btnClear      = document.getElementById('btn-clear');
-  const toolbarInfo   = document.getElementById('toolbar-info');
-  const countEl       = document.getElementById('count');
-  const toast         = document.getElementById('toast');
-  const placeholder   = document.getElementById('placeholder');
+let _sceneCounter = 0;
 
-  // ── ŁADOWANIE PLIKU ──────────────────────────────────────────────
-  fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+/* ─── DOM ───────────────────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const inpTitle    = $('inp-title');
+const inpSubtitle = $('inp-subtitle');
+const scenesList  = $('scenes-list');
+const imgWrapper  = $('img-wrapper');
+const noImage     = $('no-image');
+const sceneImg    = $('scene-img');
+const inpImgName  = $('inp-img-name');
+const inpFile     = $('inp-file');
+const noHotspots  = $('no-hotspots');
+const hotspotList = $('hotspot-list');
+const exhibitForm = $('exhibit-form');
+const formNum     = $('form-num');
+const inpHsTitle  = $('inp-hs-title');
+const inpHsDesc   = $('inp-hs-desc');
+const hsCount     = $('hs-count');
+const jsonTa      = $('json-ta');
+const exportModal = $('export-modal');
+const fileChecklist = $('file-checklist');
 
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      // Usuń stary obraz i placeholder
-      if (imageEl) imageEl.remove();
-      if (placeholder) placeholder.remove();
-
-      imageEl = document.createElement('img');
-      imageEl.src = ev.target.result;
-      imageEl.draggable = false;
-      imageEl.onload = () => {
-        toolbarInfo.textContent =
-          `${file.name} – ${imageEl.naturalWidth}×${imageEl.naturalHeight}px | Kliknij, aby dodać hotspot`;
-      };
-      imageWrapper.appendChild(imageEl);
-
-      // Wyczyść markery przy nowym zdjęciu
-      clearAll();
-    };
-    reader.readAsDataURL(file);
-    e.target.value = ''; // pozwól załadować ten sam plik ponownie
+/* ─── SCENY ─────────────────────────────────────────────────────────── */
+function addScene() {
+  _sceneCounter++;
+  const id = 'scene' + String(_sceneCounter).padStart(2, '0');
+  S.scenes.push({
+    id,
+    name: 'Scena ' + _sceneCounter,
+    filename: '',
+    imageData: null,
+    hotspots: []
   });
+  setActiveScene(S.scenes.length - 1);
+  renderScenes();
+}
 
-  // ── KLIKNIĘCIE NA ZDJĘCIE ────────────────────────────────────────
-  imageWrapper.addEventListener('click', (e) => {
-    if (!imageEl) return;
-    if (e.target.classList.contains('hs-marker')) return; // kliknięcie na marker obsługiwane osobno
+function deleteScene(idx) {
+  if (!confirm(`Usunąć scenę "${S.scenes[idx].name}"? Zostaną usunięte wszystkie jej eksponaty.`)) return;
+  S.scenes.splice(idx, 1);
+  if (S.activeScene >= S.scenes.length) S.activeScene = S.scenes.length - 1;
+  renderAll();
+}
 
-    const rect = imageEl.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
-    const y = ((e.clientY - rect.top)  / rect.height * 100).toFixed(1);
+function moveScene(idx, dir) {
+  const to = idx + dir;
+  if (to < 0 || to >= S.scenes.length) return;
+  [S.scenes[idx], S.scenes[to]] = [S.scenes[to], S.scenes[idx]];
+  if (S.activeScene === idx) S.activeScene = to;
+  else if (S.activeScene === to) S.activeScene = idx;
+  renderAll();
+}
 
-    addMarker(parseFloat(x), parseFloat(y));
-  });
+function setActiveScene(idx) {
+  S.activeScene = idx;
+  S.activeHotspot = -1;
+  renderAll();
+}
 
-  // ── DODAJ MARKER ─────────────────────────────────────────────────
-  function addMarker(x, y) {
-    const idx = markers.length;
-    markers.push({ x, y, exhibitId: '' });
-    renderAll();
-    // Zaznacz nowy marker
-    selectMarker(markers.length - 1);
-    // Focus na pole input
-    const input = markersList.querySelector(`.marker-item:last-child .marker-input`);
-    if (input) setTimeout(() => input.focus(), 50);
+function activeScene() {
+  return S.activeScene >= 0 ? S.scenes[S.activeScene] : null;
+}
+
+/* ─── OBRAZ ─────────────────────────────────────────────────────────── */
+inpFile.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file || !activeScene()) return;
+  const sc = activeScene();
+  // Auto-set filename if not set yet
+  if (!sc.filename) sc.filename = file.name;
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    sc.imageData = ev.target.result;
+    renderImageArea();
+    renderScenes(); // aktualizuj miniaturę
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+inpImgName.addEventListener('change', () => {
+  const sc = activeScene();
+  if (sc) { sc.filename = inpImgName.value.trim(); }
+});
+
+/* ─── HOTSPOTY ──────────────────────────────────────────────────────── */
+function handleImageClick(e) {
+  if (!activeScene()?.imageData) return;
+  if (e.target.classList.contains('hs-dot')) return;
+
+  const img = sceneImg;
+  const rect = img.getBoundingClientRect();
+  const x = +((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+  const y = +((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+
+  const sc = activeScene();
+  sc.hotspots.push({ x, y, title: '', desc: '' });
+  S.activeHotspot = sc.hotspots.length - 1;
+  renderExhibitPanel();
+  renderDots();
+  // Focus na pole tytułu
+  setTimeout(() => inpHsTitle.focus(), 60);
+}
+
+function setActiveHotspot(idx) {
+  S.activeHotspot = idx;
+  renderExhibitPanel();
+  renderDots();
+}
+
+function deleteHotspot(idx) {
+  const sc = activeScene();
+  if (!sc) return;
+  sc.hotspots.splice(idx, 1);
+  if (S.activeHotspot >= sc.hotspots.length) S.activeHotspot = sc.hotspots.length - 1;
+  renderExhibitPanel();
+  renderDots();
+}
+
+/* Live update z formularza */
+inpHsTitle.addEventListener('input', () => {
+  const sc = activeScene();
+  if (!sc || S.activeHotspot < 0) return;
+  sc.hotspots[S.activeHotspot].title = inpHsTitle.value;
+  renderExhibitList(); // aktualizuj nazwę w liście
+  renderDots();        // aktualizuj tooltip markera
+});
+
+inpHsDesc.addEventListener('input', () => {
+  const sc = activeScene();
+  if (!sc || S.activeHotspot < 0) return;
+  sc.hotspots[S.activeHotspot].desc = inpHsDesc.value;
+});
+
+$('btn-del-hs').addEventListener('click', () => {
+  if (S.activeHotspot >= 0) deleteHotspot(S.activeHotspot);
+});
+
+/* ─── RENDER ─────────────────────────────────────────────────────────── */
+function renderAll() {
+  renderScenes();
+  renderImageArea();
+  renderExhibitPanel();
+}
+
+/* Lista scen */
+function renderScenes() {
+  if (!S.scenes.length) {
+    scenesList.innerHTML = `<div id="no-scenes">
+      Dodaj pierwszą scenę klikając<br>przycisk "+ Dodaj scenę".<br><br>
+      Każda scena to jedno zdjęcie<br>korytarza lub sali wystawy.
+    </div>`;
+    return;
   }
 
-  // ── USUŃ MARKER ──────────────────────────────────────────────────
-  function removeMarker(idx) {
-    markers.splice(idx, 1);
-    if (selectedMarkerIdx >= markers.length) selectedMarkerIdx = markers.length - 1;
-    renderAll();
-  }
+  scenesList.innerHTML = '';
+  S.scenes.forEach((sc, i) => {
+    const card = document.createElement('div');
+    card.className = 'scene-card' + (i === S.activeScene ? ' active' : '');
 
-  // ── WYCZYŚĆ WSZYSTKO ─────────────────────────────────────────────
-  function clearAll() {
-    markers.length = 0;
-    selectedMarkerIdx = -1;
-    renderAll();
-  }
+    const thumb = sc.imageData
+      ? `<img class="scene-thumb" src="${sc.imageData}" alt="">`
+      : `<div class="scene-thumb-ph">🖼</div>`;
 
-  btnClear.addEventListener('click', clearAll);
+    const hsNum = sc.hotspots.length;
+    card.innerHTML = `
+      ${thumb}
+      <div class="scene-info">
+        <div class="scene-name">${escHtml(sc.name)}</div>
+        <div class="scene-meta">${i + 1}. ${hsNum} eksponat${hsNum === 1 ? '' : (hsNum < 5 ? 'y' : 'ów')}</div>
+      </div>
+      <div class="scene-btns">
+        <button class="btn-icon" title="W górę" data-action="up" data-i="${i}">▲</button>
+        <button class="btn-icon" title="W dół" data-action="dn" data-i="${i}">▼</button>
+        <button class="btn-icon btn-danger" title="Usuń scenę" data-action="del" data-i="${i}">×</button>
+      </div>`;
 
-  // ── ZAZNACZ MARKER ───────────────────────────────────────────────
-  function selectMarker(idx) {
-    selectedMarkerIdx = idx;
-    renderMarkersDom();
-    renderListDom();
-  }
-
-  // ── RENDER WSZYSTKIEGO ───────────────────────────────────────────
-  function renderAll() {
-    renderMarkersDom();
-    renderListDom();
-    renderJson();
-    countEl.textContent = markers.length;
-  }
-
-  // Markery na zdjęciu
-  function renderMarkersDom() {
-    // Usuń stare markery DOM
-    imageWrapper.querySelectorAll('.hs-marker').forEach(el => el.remove());
-    if (!imageEl) return;
-
-    markers.forEach((m, i) => {
-      const div = document.createElement('div');
-      div.className = 'hs-marker' + (i === selectedMarkerIdx ? ' selected' : '');
-      div.style.left = m.x + '%';
-      div.style.top  = m.y + '%';
-      div.textContent = i + 1;
-      div.title = m.exhibitId || `Hotspot ${i + 1}`;
-
-      div.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (selectedMarkerIdx === i) {
-          // Drugie kliknięcie → usuń
-          removeMarker(i);
-        } else {
-          selectMarker(i);
-        }
-      });
-
-      imageWrapper.appendChild(div);
+    card.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (btn) {
+        const i2 = +btn.dataset.i;
+        if (btn.dataset.action === 'up')  { e.stopPropagation(); moveScene(i2, -1); }
+        if (btn.dataset.action === 'dn')  { e.stopPropagation(); moveScene(i2, +1); }
+        if (btn.dataset.action === 'del') { e.stopPropagation(); deleteScene(i2); }
+      } else {
+        setActiveScene(i);
+      }
     });
+
+    scenesList.appendChild(card);
+  });
+}
+
+/* Edytowalna nazwa sceny - podwójne kliknięcie */
+scenesList.addEventListener('dblclick', e => {
+  const card = e.target.closest('.scene-card');
+  if (!card) return;
+  const idx = [...scenesList.children].indexOf(card);
+  if (idx < 0) return;
+  const sc = S.scenes[idx];
+  const nameEl = card.querySelector('.scene-name');
+  const newName = prompt('Zmień nazwę sceny:', sc.name);
+  if (newName?.trim()) {
+    sc.name = newName.trim();
+    renderScenes();
+  }
+});
+
+/* Obszar obrazu */
+function renderImageArea() {
+  const sc = activeScene();
+  inpImgName.disabled = !sc;
+
+  if (!sc?.imageData) {
+    noImage.style.display = 'flex';
+    imgWrapper.style.display = 'none';
+    inpImgName.value = sc?.filename || '';
+    return;
   }
 
-  // Lista w sidebarze
-  function renderListDom() {
-    markersList.innerHTML = '';
+  noImage.style.display = 'none';
+  imgWrapper.style.display = 'inline-block';
+  sceneImg.src = sc.imageData;
+  sceneImg.alt = sc.name;
+  inpImgName.value = sc.filename || '';
+  renderDots();
+}
 
-    if (!markers.length) {
-      markersList.appendChild(noMarkers);
-      return;
+/* Markery hotspotów na obrazku */
+function renderDots() {
+  imgWrapper.querySelectorAll('.hs-dot').forEach(d => d.remove());
+  const sc = activeScene();
+  if (!sc) return;
+
+  sc.hotspots.forEach((hs, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'hs-dot' + (i === S.activeHotspot ? ' selected' : '');
+    dot.style.left = hs.x + '%';
+    dot.style.top  = hs.y + '%';
+    dot.textContent = i + 1;
+    dot.title = hs.title || `Eksponat ${i + 1}`;
+    dot.addEventListener('click', e => {
+      e.stopPropagation();
+      setActiveHotspot(i);
+    });
+    imgWrapper.appendChild(dot);
+  });
+}
+
+/* Prawy panel */
+function renderExhibitPanel() {
+  renderExhibitList();
+  renderExhibitForm();
+}
+
+function renderExhibitList() {
+  const sc = activeScene();
+  hotspotList.innerHTML = '';
+
+  if (!sc || !sc.hotspots.length) {
+    noHotspots.style.display = 'block';
+    hsCount.textContent = '';
+    return;
+  }
+
+  noHotspots.style.display = 'none';
+  hsCount.textContent = sc.hotspots.length + ' eksponat' + (sc.hotspots.length < 5 && sc.hotspots.length > 1 ? 'y' : sc.hotspots.length === 1 ? '' : 'ów');
+
+  sc.hotspots.forEach((hs, i) => {
+    const item = document.createElement('div');
+    item.className = 'exhibit-item' + (i === S.activeHotspot ? ' selected' : '');
+    item.innerHTML = `
+      <div class="exhibit-dot">${i + 1}</div>
+      <div class="exhibit-item-name">${escHtml(hs.title) || '<span style="color:var(--sepia-d);font-style:italic;">bez tytułu</span>'}</div>
+      <div class="exhibit-item-pos">${hs.x}% ${hs.y}%</div>`;
+    item.addEventListener('click', () => setActiveHotspot(i));
+    hotspotList.appendChild(item);
+  });
+}
+
+function renderExhibitForm() {
+  const sc = activeScene();
+  if (!sc || S.activeHotspot < 0 || S.activeHotspot >= sc.hotspots.length) {
+    exhibitForm.style.display = 'none';
+    return;
+  }
+  exhibitForm.style.display = 'block';
+  const hs = sc.hotspots[S.activeHotspot];
+  formNum.textContent = '#' + (S.activeHotspot + 1);
+  inpHsTitle.value = hs.title;
+  inpHsDesc.value  = hs.desc;
+}
+
+/* ─── KLIKNIĘCIE NA OBRAZ ───────────────────────────────────────────── */
+imgWrapper.addEventListener('click', handleImageClick);
+
+/* ─── GLOBALNE EVENTY ───────────────────────────────────────────────── */
+$('btn-add-scene').addEventListener('click', addScene);
+
+inpTitle.addEventListener('input', () => { S.title = inpTitle.value; });
+inpSubtitle.addEventListener('input', () => { S.subtitle = inpSubtitle.value; });
+
+/* ─── ZAPIS / ODCZYT (localStorage) ────────────────────────────────── */
+$('btn-save-state').addEventListener('click', () => {
+  try {
+    localStorage.setItem('wystawa303_editor', JSON.stringify(S));
+    toast('Zapisano w przeglądarce ✓');
+  } catch(e) {
+    toast('Błąd zapisu (za duże dane?)');
+  }
+});
+
+$('btn-load-state').addEventListener('click', () => {
+  const raw = localStorage.getItem('wystawa303_editor');
+  if (!raw) { toast('Brak zapisanego stanu'); return; }
+  if (!confirm('Wczytać zapisany postęp? Aktualne zmiany zostaną nadpisane.')) return;
+  try {
+    const saved = JSON.parse(raw);
+    Object.assign(S, saved);
+    // Przywróć licznik scen
+    _sceneCounter = S.scenes.reduce((m, sc) => {
+      const n = parseInt(sc.id.replace('scene',''));
+      return n > m ? n : m;
+    }, 0);
+    inpTitle.value    = S.title;
+    inpSubtitle.value = S.subtitle;
+    renderAll();
+    toast('Wczytano zapisany postęp ✓');
+  } catch(e) {
+    toast('Błąd wczytywania danych');
+  }
+});
+
+/* ─── EKSPORT JSON ──────────────────────────────────────────────────── */
+$('btn-export').addEventListener('click', openExport);
+
+function openExport() {
+  const json = buildTourJson();
+  jsonTa.value = JSON.stringify(json, null, 2);
+
+  // Lista plików do wgrania
+  fileChecklist.innerHTML = '';
+  const li = (text, bold) => {
+    const el = document.createElement('li');
+    el.innerHTML = bold
+      ? `<strong style="color:var(--amber)">${text}</strong>`
+      : text;
+    fileChecklist.appendChild(el);
+  };
+  li('tour.json  →  data/tour.json', true);
+  json.scenes.forEach(sc => {
+    if (sc.image) li(`${sc.image.split('/').pop()}  →  ${sc.image}`);
+  });
+
+  exportModal.classList.add('open');
+}
+
+$('btn-close-modal').addEventListener('click',  () => exportModal.classList.remove('open'));
+exportModal.addEventListener('click', e => { if (e.target === exportModal) exportModal.classList.remove('open'); });
+
+$('btn-copy-json').addEventListener('click', () => {
+  jsonTa.select();
+  navigator.clipboard.writeText(jsonTa.value)
+    .then(() => toast('Skopiowano JSON ✓'))
+    .catch(() => { document.execCommand('copy'); toast('Skopiowano ✓'); });
+});
+
+$('btn-download-json').addEventListener('click', () => {
+  const blob = new Blob([jsonTa.value], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'tour.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Pobieranie tour.json...');
+});
+
+/* ─── BUDOWANIE tour.json ───────────────────────────────────────────── */
+function buildTourJson() {
+  const exhibits = {};
+  const scenes   = S.scenes.map((sc, si) => {
+    const hotspots = sc.hotspots.map((hs, hi) => {
+      const exhibitId = `s${si + 1}_h${hi + 1}`;
+      exhibits[exhibitId] = {
+        title: hs.title || `Eksponat ${hi + 1}`,
+        description: hs.desc || ''
+      };
+      return { exhibitId, x: hs.x, y: hs.y };
+    });
+
+    let imgPath = '';
+    if (sc.filename) {
+      // Jeśli użytkownik podał ścieżkę z folderem – użyj jej, inaczej dodaj domyślny folder
+      imgPath = sc.filename.includes('/') ? sc.filename : `images/scenes/${sc.filename}`;
     }
 
-    markers.forEach((m, i) => {
-      const item = document.createElement('div');
-      item.className = 'marker-item' + (i === selectedMarkerIdx ? ' selected' : '');
-
-      const num = document.createElement('div');
-      num.className = 'marker-num';
-      num.textContent = i + 1;
-
-      const col = document.createElement('div');
-      col.style.flex = '1';
-      col.style.minWidth = '0';
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'marker-input';
-      input.placeholder = 'eksponat_01';
-      input.value = m.exhibitId;
-      input.spellcheck = false;
-
-      input.addEventListener('input', () => {
-        markers[i].exhibitId = input.value.trim();
-        renderJson();
-        // Aktualizuj tooltip markera na zdjęciu
-        const domMarker = imageWrapper.querySelectorAll('.hs-marker')[i];
-        if (domMarker) domMarker.title = markers[i].exhibitId || `Hotspot ${i + 1}`;
-      });
-
-      input.addEventListener('focus', () => selectMarker(i));
-
-      const coords = document.createElement('div');
-      coords.className = 'marker-coords';
-      coords.textContent = `x: ${m.x}%  y: ${m.y}%`;
-
-      col.appendChild(input);
-      col.appendChild(coords);
-
-      const btnRm = document.createElement('button');
-      btnRm.className = 'btn-remove';
-      btnRm.textContent = '×';
-      btnRm.title = 'Usuń hotspot';
-      btnRm.addEventListener('click', () => removeMarker(i));
-
-      item.appendChild(num);
-      item.appendChild(col);
-      item.appendChild(btnRm);
-      item.addEventListener('click', () => selectMarker(i));
-
-      markersList.appendChild(item);
-    });
-  }
-
-  // JSON output
-  function renderJson() {
-    const hotspots = markers.map(m => ({
-      exhibitId: m.exhibitId || 'WPISZ_ID',
-      x: m.x,
-      y: m.y
-    }));
-
-    const json = JSON.stringify({ hotspots }, null, 2)
-      // Usuń zewnętrzny obiekt opakowujący, zostaw zawartość
-      .replace(/^\{\n/, '')
-      .replace(/\n\}$/, '');
-
-    jsonOutput.value = json;
-  }
-
-  // ── KOPIUJ JSON ──────────────────────────────────────────────────
-  btnCopy.addEventListener('click', () => {
-    jsonOutput.select();
-    navigator.clipboard.writeText(jsonOutput.value)
-      .then(() => showToast('Skopiowano do schowka!'))
-      .catch(() => {
-        document.execCommand('copy');
-        showToast('Skopiowano!');
-      });
+    return {
+      id:   sc.id,
+      image: imgPath,
+      alt:  sc.name,
+      hotspots
+    };
   });
 
-  btnSelectAll.addEventListener('click', () => {
-    jsonOutput.select();
-  });
+  return {
+    title:    S.title    || 'Wystawa 303',
+    subtitle: S.subtitle || 'Wirtualny Spacer',
+    scenes,
+    exhibits
+  };
+}
 
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2200);
+/* ─── TOAST ─────────────────────────────────────────────────────────── */
+const toastEl = $('toast');
+let toastTimer;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+
+/* ─── UTILS ─────────────────────────────────────────────────────────── */
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ─── AUTO-ZAPIS (co 60s) ────────────────────────────────────────────── */
+setInterval(() => {
+  if (S.scenes.length > 0) {
+    try { localStorage.setItem('wystawa303_editor', JSON.stringify(S)); } catch(e) {}
   }
+}, 60000);
 
-  // Inicjalizuj JSON output
-  renderJson();
+/* ─── START ─────────────────────────────────────────────────────────── */
+// Próba auto-wczytania ostatnio zapisanego stanu
+(function autoLoad() {
+  const raw = localStorage.getItem('wystawa303_editor');
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    if (!saved.scenes?.length) return;
+    if (!confirm('Znaleziono zapisaną wystawę. Wczytać?')) return;
+    Object.assign(S, saved);
+    _sceneCounter = S.scenes.reduce((m, sc) => {
+      const n = parseInt(sc.id.replace('scene',''));
+      return n > m ? n : m;
+    }, 0);
+    inpTitle.value    = S.title;
+    inpSubtitle.value = S.subtitle;
+    renderAll();
+  } catch(e) {}
 })();
+
+renderAll();
 </script>
 </body>
 </html>
