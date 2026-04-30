@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jedzonko - Niepubliczne Przedszkole Muzyczne w Tychach</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="/static/pm-logo.svg">
+    <link rel="apple-touch-icon" href="/static/pm-logo.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Nunito:wght@300;400;500;600;700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              'fredoka': ['Nunito', 'Poppins', 'sans-serif'],
+              'poppins': ['Poppins', 'system-ui', 'sans-serif'],
+              'inter': ['Inter', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              'music-purple': '#E9D5FF',
+              'music-pink': '#FCE7F3',
+              'music-orange': '#FFB366',
+              'music-yellow': '#FFE066',
+              'music-blue': '#66B2FF',
+              'music-green': '#66D9A0',
+              'music-red': '#FF9999',
+              'pastel-blue': '#A3D5FF',
+              'pastel-green': '#9EEAB5',
+              'pastel-orange': '#FFCC99',
+              'pastel-purple': '#E9D5FF',
+              'pastel-pink': '#FCE7F3',
+              'soft-lavender': '#F3E5F5',
+              'soft-peach': '#FFE5CC',
+              'soft-mint': '#CCFFE6',
+              'soft-cream': '#FFF4E0',
+              'soft-sky': '#CCE7FF',
+              'bright-blue': '#4A90E2',
+              'bright-green': '#52C41A',
+              'bright-orange': '#FF8C42'
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      .music-gradient {
+        background: linear-gradient(135deg, #66B2FF 0%, #66D9A0 100%);
+      }
+
+      .hero-bg-slider {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 500%;
+        height: 100%;
+        display: flex;
+        transition: transform 1s ease-in-out;
+      }
+
+      .hero-bg-slider .bg-slide {
+        width: 20%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+      }
+
+      .hero-bg-slider .bg-slide::before {
+        display: none;
+      }
+
+      .mobile-menu-overlay {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .slide-animation {
+        animation: slideLeft 4s ease-in-out infinite;
+      }
+
+      @keyframes slideLeft {
+        0%, 100% { transform: translateX(0px) scale(1); opacity: 1; }
+        25% { transform: translateX(-20px) scale(0.95); opacity: 0.8; }
+        50% { transform: translateX(20px) scale(1.05); opacity: 0.9; }
+        75% { transform: translateX(-10px) scale(0.98); opacity: 0.95; }
+      }
+
+      .card-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .card-hover:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      }
+
+      .section-bg {
+        background: linear-gradient(135deg, rgba(233, 213, 255, 0.3) 0%, rgba(252, 231, 243, 0.3) 100%);
+      }
+
+      .glass-effect {
+        background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(210, 180, 140, 0.3);
+        box-shadow: 0 4px 20px rgba(139, 90, 43, 0.1);
+      }
+
+      .mobile-menu {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+      }
+
+      .mobile-menu.active {
+        transform: translateX(0);
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .floating-note {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(10deg); }
+      }
+
+      .primary-text {
+        color: #9333EA;
+        font-weight: bold;
+      }
+
+      .bounce-animation {
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-20px); }
+        60% { transform: translateY(-10px); }
+      }
+
+      .hero-text-shadow {
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.8),
+                    0 0 20px rgba(0,0,0,0.6),
+                    0 0 40px rgba(0,0,0,0.4);
+      }
+
+      .hero-text-bg {
+        background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(204,231,255,0.98) 100%);
+        padding: 8px 16px;
+        border-radius: 20px;
+        display: inline-block;
+        box-shadow: 0 6px 30px rgba(74,144,226,0.4);
+        border: 2px solid rgba(102,178,255,0.3);
+      }
+
+      .hero-subtitle-bg {
+        background: rgba(255,255,255,0.9);
+        padding: 12px 20px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 15px rgba(0,0,0,0.15);
+      }
+
+      html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      @media (max-width: 768px) {
+        .hero-title {
+          font-size: 1.8rem !important;
+          line-height: 1.2 !important;
+        }
+
+        .hero-subtitle {
+          font-size: 0.95rem !important;
+        }
+
+        .section-padding {
+          padding: 2rem 1rem !important;
+        }
+
+        .mobile-menu-toggle {
+          display: block !important;
+        }
+
+        .desktop-nav {
+          display: none !important;
+        }
+
+        .logo-section {
+          flex: 1;
+        }
+
+        .social-buttons-header {
+          display: none !important;
+        }
+
+        .container {
+          max-width: 100%;
+          overflow-x: hidden;
+        }
+
+        section {
+          overflow-x: hidden;
+        }
+
+        .hero-floating-notes {
+          display: none !important;
+        }
+      }
+
+      @media (min-width: 769px) and (max-width: 1200px) {
+        .hero-floating-notes {
+          gap: 0.25rem !important;
+        }
+
+        .hero-floating-notes .floating-note {
+          width: 3rem !important;
+          height: 3rem !important;
+          font-size: 1.5rem !important;
+        }
+
+        .hero-floating-notes .floating-note:nth-child(2) {
+          width: 2.75rem !important;
+          height: 2.75rem !important;
+          font-size: 1.25rem !important;
+        }
+      }
+
+      @media (min-width: 768px) and (max-width: 1023px) {
+        .social-buttons-header {
+          display: flex !important;
+        }
+
+        .desktop-nav {
+          display: none !important;
+        }
+      }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-orange-50 to-green-50 font-poppins">
+    <!-- Navigation -->
+    <nav class="glass-effect fixed w-full top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-3">
+                <!-- Logo Section -->
+                <div class="logo-section flex items-center">
+                    <a href="/" class="flex items-center">
+                         <img src="/Pmbeztla.png"
+     alt="Przedszkole Muzyczne"
+     width="1000"
+     height="626"
+     class="h-8 md:h-10 lg:h-12 w-auto" />
+
+                    </a>
+                    <a href="http://www.yamahaszkola.pl/" target="_blank" rel="noopener noreferrer" class="ml-2 md:ml-4">
+<img src="/Yamahabeztla.png"
+     alt="Yamaha Szkoła Muzyczna"
+     width="1000"
+     height="260"
+     class="h-8 md:h-10 lg:h-12 w-auto" />
+
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="desktop-nav hidden lg:flex items-center space-x-4 xl:space-x-6">
+                    <a href="/" class="text-gray-700 hover:text-purple-600 font-medium transition-colors text-sm xl:text-base ">Strona Główna</a>
+                    <a href="/o-nas" class="text-gray-700 hover:text-purple-600 font-medium transition-colors text-sm xl:text-base ">O Nas</a>
+                    <a href="/zajecia" class="text-gray-700 hover:text-purple-600 font-medium transition-colors text-sm xl:text-base ">Zajęcia</a>
+                    <a href="/kuchnia" class="text-gray-700 hover:text-purple-600 font-medium transition-colors text-sm xl:text-base text-purple-600 border-b-2 border-purple-400">Jedzonko</a>
+                    <a href="/galeria" class="text-gray-700 hover:text-purple-600 font-medium transition-colors text-sm xl:text-base ">Galeria</a>
+                    <a href="/kontakt" class="text-gray-700 hover:text-purple-600 font-medium transition-colors text-sm xl:text-base ">Kontakt</a>
+                </div>
+
+                <!-- Social Media Buttons -->
+                <div class="social-buttons-header hidden sm:flex items-center space-x-2">
+                    <a href="https://www.youtube.com/@przedszkolemuzycznewtychac9053" target="_blank" rel="noopener noreferrer" class="bg-red-600 text-white px-3 py-2 rounded-full hover:bg-red-700 transition-colors flex items-center text-sm">
+                        <i class="fab fa-youtube"></i>
+                        <span class="ml-2 hidden xl:inline">YouTube</span>
+                    </a>
+                    <a href="https://www.facebook.com/profile.php?id=100027678237071" target="_blank" rel="noopener noreferrer" class="bg-blue-600 text-white px-3 py-2 rounded-full hover:bg-blue-700 transition-colors flex items-center text-sm">
+                        <i class="fab fa-facebook"></i>
+                        <span class="ml-2 hidden xl:inline">Facebook</span>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="mobile-menu-toggle lg:hidden text-purple-600 text-xl p-2">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 w-64 h-full bg-gradient-to-b from-white to-soft-cream shadow-xl z-40 sm:hidden">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="font-fredoka font-bold text-xl text-purple-600">Menu</h2>
+                    <button onclick="toggleMobileMenu()" class="text-purple-600 text-xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <a href="/" class="block text-gray-700 hover:text-purple-600 font-medium py-2 transition-colors">Strona Główna</a>
+                    <a href="/o-nas" class="block text-gray-700 hover:text-purple-600 font-medium py-2 transition-colors">O Nas</a>
+                    <a href="/zajecia" class="block text-gray-700 hover:text-purple-600 font-medium py-2 transition-colors">Zajęcia</a>
+                    <a href="/kuchnia" class="block text-gray-700 hover:text-purple-600 font-medium py-2 transition-colors">Jedzonko</a>
+                    <a href="/galeria" class="block text-gray-700 hover:text-purple-600 font-medium py-2 transition-colors">Galeria</a>
+                    <a href="/kontakt" class="block text-gray-700 hover:text-purple-600 font-medium py-2 transition-colors">Kontakt</a>
+                    <div class="pt-4 border-t space-y-3 sm:hidden">
+                        <a href="https://www.youtube.com/@przedszkolemuzycznewtychac9053" target="_blank" rel="noopener noreferrer" class="bg-red-600 text-white px-4 py-2 rounded-full font-medium hover:bg-red-700 transition-colors flex items-center justify-center space-x-2">
+                            <i class="fab fa-youtube"></i>
+                            <span>YouTube</span>
+                        </a>
+                        <a href="https://www.facebook.com/profile.php?id=100027678237071" target="_blank" rel="noopener noreferrer" class="bg-blue-600 text-white px-4 py-2 rounded-full font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2">
+                            <i class="fab fa-facebook"></i>
+                            <span>Facebook</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay fixed inset-0 z-30 hidden sm:hidden" onclick="toggleMobileMenu()"></div>
+
+
+<div class="pt-24 min-h-screen">
+    <!-- Hero -->
+    <section class="py-16 bg-gradient-to-r from-green-100 to-emerald-100">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="font-fredoka text-4xl md:text-5xl font-bold mb-6 text-green-700">Mamy sposób na posiłek</h1>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="section-padding py-16 bg-gradient-to-br from-soft-cream via-white to-soft-peach">
+        <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto text-center">
+                <p class="text-xl text-gray-700 mb-10 leading-relaxed">
+                    Nasze przedszkole korzysta z usług cateringu. Więcej szczegółów dotyczących jadłospisu
+                    i oferty znajdziesz na oficjalnej stronie naszego partnera.
+                </p>
+                <a href="https://mealway.pl" target="_blank" rel="noopener noreferrer"
+                   class="inline-block bg-gradient-to-r from-green-500 to-emerald-500 text-white px-8 py-4 rounded-full font-semibold hover:from-green-600 hover:to-emerald-600 transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105 text-lg">
+                    <i class="fas fa-external-link-alt mr-2"></i>
+                    Odwiedź stronę cateringu
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-br from-blue-200 via-purple-100 to-orange-200 text-gray-700 py-16">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-6">
+                         <img src="/Pmbeztla.png"
+     alt="Przedszkole Muzyczne"
+     width="1000"
+     height="626"
+     class="h-8 md:h-10 lg:h-12 w-auto" />
+                        <div>
+                            <h3 class="font-fredoka font-bold text-2xl text-purple-600">Niepubliczne Przedszkole Muzyczne</h3>
+                            <p class="text-gray-700">w Tychach</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-800 mb-6 max-w-md">
+                        Miejsce, gdzie dzieci rozwijają swoje muzyczne talenty w atmosferze radości i kreatywności. Stawiamy na samodzielność, ucząc przez zabawę.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-fredoka font-semibold text-lg mb-4 text-purple-700">Szybkie Linki</h4>
+                    <ul class="space-y-3">
+                        <li><a href="/" class="text-gray-700 hover:text-purple-600 transition-colors">Strona Główna</a></li>
+                        <li><a href="/o-nas" class="text-gray-700 hover:text-purple-600 transition-colors">O Nas</a></li>
+                        <li><a href="/zajecia" class="text-gray-700 hover:text-purple-600 transition-colors">Zajęcia</a></li>
+                        <li><a href="/kuchnia" class="text-gray-700 hover:text-purple-600 transition-colors">Jedzonko</a></li>
+                        <li><a href="/galeria" class="text-gray-700 hover:text-purple-600 transition-colors">Galeria</a></li>
+                        <li><a href="/kontakt" class="text-gray-700 hover:text-purple-600 transition-colors">Kontakt</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-fredoka font-semibold text-lg mb-4 text-purple-700">Kontakt</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-map-marker-alt text-pink-500 mt-1"></i>
+                            <div class="text-gray-700">
+                                <p>ul. Ujejskiego 20</p>
+                                <p>43-100 Tychy</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-phone text-green-500"></i>
+                            <a href="tel:728913071" class="text-gray-700 hover:text-purple-600 transition-colors">728 913 071</a>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-envelope text-orange-500"></i>
+                            <a href="mailto:przedszkoleyamaha@gmail.com" class="text-gray-700 hover:text-purple-600 transition-colors">przedszkoleyamaha@gmail.com</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-purple-200 mt-12 pt-8 text-center">
+                <p class="text-gray-700">&copy; 2025/2026 Niepubliczne Przedszkole Muzyczne w Tychach. Wszystkie prawa zastrzeżone.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileMenuOverlay');
+
+            menu.classList.toggle('active');
+            overlay.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
